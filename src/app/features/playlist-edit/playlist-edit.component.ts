@@ -34,6 +34,7 @@ export class PlaylistEditComponent {
   editingId = signal<string | null>(null);
   name = signal('');
   description = signal('');
+  massDate = signal('');
   songIds = signal<string[]>([]);
   query = signal('');
 
@@ -61,6 +62,7 @@ export class PlaylistEditComponent {
         this.editingId.set(pl.id!);
         this.name.set(pl.name);
         this.description.set(pl.description ?? '');
+        this.massDate.set(pl.massDate ?? '');
         this.songIds.set([...pl.songIds]);
       });
     }
@@ -86,12 +88,13 @@ export class PlaylistEditComponent {
     const name = this.name().trim();
     if (!name) return;
     const description = this.description().trim();
+    const massDate = this.massDate();
     if (this.isNew()) {
-      const id = await this.playlistService.add(name, description);
+      const id = await this.playlistService.add(name, description, massDate);
       await this.playlistService.update(id, { songIds: this.songIds() });
       this.router.navigate(['/playlists']);
     } else {
-      await this.playlistService.update(this.editingId()!, { name, description, songIds: this.songIds() });
+      await this.playlistService.update(this.editingId()!, { name, description, massDate, songIds: this.songIds() });
       this.router.navigate(['/playlists']);
     }
   }

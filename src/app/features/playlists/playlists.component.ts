@@ -5,6 +5,7 @@ import { PlaylistService } from '../../core/services/playlist.service';
 import { RoleService } from '../../core/services/role.service';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { normalize } from '../../shared/utils/normalize';
+import { sortPlaylists } from '../../shared/utils/sort-playlists';
 
 @Component({
   selector: 'app-playlists',
@@ -24,7 +25,7 @@ export class PlaylistsComponent {
   query = signal('');
   filtered = computed(() => {
     const q = normalize(this.query().trim());
-    const list = this.playlists();
+    const list = sortPlaylists(this.playlists());
     if (!q) return list;
     return list.filter((pl) =>
       normalize(pl.name).includes(q) || normalize(pl.description ?? '').includes(q));

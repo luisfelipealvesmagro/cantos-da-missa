@@ -51,13 +51,13 @@ export class PlaylistService {
     return snap.exists() ? { id: snap.id, ...(snap.data() as Omit<Playlist, 'id'>) } : undefined;
   }
 
-  async add(name: string, description = ''): Promise<string> {
+  async add(name: string, description = '', massDate = ''): Promise<string> {
     const uid = this.auth.uid();
     if (!uid) throw new Error('Não autenticado');
     const now = Date.now();
     const ref = await addDoc(
       collection(this.db.firestoreInstance, `users/${uid}/playlists`) as CollectionReference<Omit<Playlist, 'id'>>,
-      { name: name.trim(), description: description.trim(), songIds: [], createdAt: now, updatedAt: now },
+      { name: name.trim(), description: description.trim(), massDate, songIds: [], createdAt: now, updatedAt: now },
     );
     return ref.id;
   }
