@@ -1,23 +1,14 @@
 import { Playlist } from '../../core/models/playlist.model';
 
-/** Data local de hoje no formato 'YYYY-MM-DD'. */
-export function todayIso(now = new Date()): string {
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-}
-
 /**
- * Ordena por data da missa: próximas (hoje incluso) em ordem crescente,
- * depois passadas da mais recente para a mais antiga, e por fim as sem data por criação desc.
+ * Ordena por data da missa, da mais distante para a mais antiga.
+ * Playlists sem data vão para o fim, por criação desc.
  */
-export function sortPlaylists(list: Playlist[], today = todayIso()): Playlist[] {
-  const rank = (p: Playlist) => (!p.massDate ? 2 : p.massDate >= today ? 0 : 1);
+export function sortPlaylists(list: Playlist[]): Playlist[] {
   return [...list].sort((a, b) => {
-    const ra = rank(a);
-    const rb = rank(b);
-    if (ra !== rb) return ra - rb;
-    if (ra === 0) return a.massDate!.localeCompare(b.massDate!);
-    if (ra === 1) return b.massDate!.localeCompare(a.massDate!);
+    if (a.massDate && b.massDate) return b.massDate.localeCompare(a.massDate);
+    if (a.massDate) return -1;
+    if (b.massDate) return 1;
     return b.createdAt - a.createdAt;
   });
 }
